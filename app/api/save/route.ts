@@ -1,0 +1,29 @@
+import { createClient } from "@supabase/supabase-js";
+
+export async function POST(req: Request) {
+  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
+  const { title, meetingDate, notes, tasks } = await req.json();
+
+  const { data: meeting, error } = await db
+    .from("meetings")
+    .insert({ title, meeting_date: meetingDate, notes })
+    .select("id")
+    .single();
+
+  if (error) {
+    console.error(error);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+
+  const { error: taskError } = await db
+    .from("tasks")
+    .insert(tasks.map((t: object) => ({ ...t, meeting_id: meeting.id })));
+
+  if (taskError) {
+    console.error(taskError);
+    await db.from("meetings").delete().eq("id", meeting.id);
+    return Response.json({ error: taskError.message }, { status: 500 });
+  }
+
+  return Response.json({ ok: true });
+}
