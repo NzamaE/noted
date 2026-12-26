@@ -12,7 +12,7 @@ type Task = {
 export default function NewNotes() {
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
-  const [date, setDate] = useState("2026-12-25");
+  const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
   const [tasks, setTasks] = useState<Task[]>([]);
   const [message, setMessage] = useState("");
 
