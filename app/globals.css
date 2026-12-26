@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+:root { color-scheme: light; }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+body { margin: 0; display: flex; min-height: 100vh;
+  background: #f7f7f9; color: #20223a; font-family: system-ui, sans-serif; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+nav { width: 220px; padding: 24px 16px; background: white;
+  border-right: 1px solid #e5e5ec; display: flex; flex-direction: column; gap: 6px; }
+nav strong { font-size: 26px; margin-bottom: 20px; color: #5046d1; }
+nav a { padding: 10px 14px; border-radius: 10px; }
+nav a:hover { background: #eeedfd; color: #5046d1; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.content { flex: 1; }
+
+main section { background: white; border: 1px solid #e5e5ec;
+  border-radius: 16px; padding: 16px 20px; }
+main section label { align-items: center; border-color: #e5e5ec; }
+main section label span:last-child { margin-left: auto; color: #66687d; font-size: 14px; }
+
+main input, main textarea, main select { background: white;
+  border: 1px solid #d9d9e3; border-radius: 10px; padding: 8px 10px; }
+main input[type="checkbox"] { width: 18px; height: 18px; accent-color: #5046d1; }
+
+main > div.border { background: white; border-color: #e5e5ec; border-radius: 16px; }
+
+main button { border: 1px solid #d9d9e3; border-radius: 10px;
+  background: white; cursor: pointer; padding: 6px 12px; }
+main > button, main > a { display: inline-block; background: #5046d1;
+  color: white; border: none; border-radius: 10px; padding: 10px 18px; }
+
+@media (max-width: 640px) {
+  body { flex-direction: column; }
+  nav { width: auto; flex-direction: row; align-items: center;
+    border-right: none; border-bottom: 1px solid #e5e5ec; padding: 12px; }
+  nav strong { margin: 0 auto 0 0; }
 }
