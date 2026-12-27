@@ -60,7 +60,7 @@ export default function NewNotes() {
 
       <section className="card">
         <div className="fields two">
-          <label className="field">Meeting title
+          <label className="field">Title
             <input placeholder="Name your meeting" value={title} onChange={(e) => setTitle(e.target.value)} />
           </label>
           <label className="field">Date

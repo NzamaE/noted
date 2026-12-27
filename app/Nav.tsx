@@ -11,6 +11,7 @@ export default function Nav() {
       <nav>
         <Link href="/" aria-current={path === "/" ? "page" : undefined}><Icon name="today" />Today</Link>
         <Link href="/new" aria-current={path === "/new" ? "page" : undefined}><Icon name="notes" />New notes</Link>
+        <Link href="/ask" aria-current={path === "/ask" ? "page" : undefined}><Icon name="spark" />Ask</Link>
       </nav>
       <div className="profile">
         <span className="avatar">EN</span>
