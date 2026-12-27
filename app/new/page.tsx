@@ -15,6 +15,7 @@ export default function NewNotes() {
   const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
   const [tasks, setTasks] = useState<Task[]>([]);
   const [message, setMessage] = useState("");
+  const [summary, setSummary] = useState("");
 
   async function extract() {
     setMessage("Reading your notes...");
@@ -24,7 +25,8 @@ export default function NewNotes() {
     });
     const data = await res.json();
     if (!res.ok) return setMessage(data.error);
-    setTasks(data);
+    setTasks(data.tasks);
+    setSummary(data.summary);
     setMessage("Check the tasks, then save.");
   }
 
@@ -36,13 +38,14 @@ export default function NewNotes() {
     setMessage("Saving...");
     const res = await fetch("/api/save", {
       method: "POST",
-      body: JSON.stringify({ title: title || "Untitled meeting", meetingDate: date, notes, tasks }),
+      body: JSON.stringify({ title: title || "Untitled meeting", meetingDate: date, notes, summary, tasks }),
     });
     const data = await res.json();
     if (!res.ok) return setMessage(data.error);
     setTasks([]);
     setNotes("");
     setTitle("");
+    setSummary("");
     setMessage("Saved!");
   }
 
@@ -55,9 +58,15 @@ export default function NewNotes() {
         value={notes} onChange={(e) => setNotes(e.target.value)} />
       <button className="border px-4 py-2" onClick={extract}>Turn into action items</button>
       <p>{message}</p>
+      {summary && <p><strong>Summary:</strong> {summary}</p>}
 
       {tasks.map((t, i) => (
         <div key={i} className="flex flex-wrap gap-2 border p-3">
+          {(!t.owner || !t.due_date) && (
+            <span className="w-full text-sm text-amber-700">
+              ⚠ Check this: {!t.owner && "no owner "}{!t.due_date && "no date"}
+            </span>
+          )}
           <input className="w-full border p-1" value={t.title}
             onChange={(e) => update(i, { title: e.target.value })} />
           <input className="border p-1" placeholder="Owner" value={t.owner ?? ""}
