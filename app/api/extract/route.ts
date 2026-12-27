@@ -30,19 +30,27 @@ export async function POST(req: Request) {
   if (!notes || !meetingDate) {
     return Response.json({ error: "Notes and date are required" }, { status: 400 });
   }
+
+  // The next 15 days with weekday names, so the model doesn't guess dates
   const calendar = Array.from({ length: 15 }, (_, i) => {
     const d = new Date(`${meetingDate}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
     const day = d.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
     return `${day} ${d.toISOString().slice(0, 10)}`;
   }).join("\n");
+
   const ask = (model: string) => ai.models.generateContent({
     model,
     contents: `Summarise these notes in 2 or 3 sentences and extract the action items.
-The meeting date is ${meetingDate}.Use this calendar to turn words like "Friday" into dates:
-${calendar}.
+The meeting date is ${meetingDate}.
+Use this calendar to turn words like "Friday" into dates:
+${calendar}
 When the writer says "I" or "I'll", set the owner to "Me".
 If no date or owner is given, use null. Never guess them.
+Set priority using these rules:
+- high: urgent, blocking others, a broken feature, or due within 2 days of the meeting
+- low: "at some point", "later", "if there's time" or nice to have
+- medium: everything else
 
 Notes:
 ${notes}`,
@@ -50,6 +58,7 @@ ${notes}`,
   });
 
   try {
+    // If the main model is busy, fall back to the lighter one
     const res = await ask("gemini-3.8-flash")
       .catch(() => ask("gemini-3.5-flash-lite"));
     return Response.json(JSON.parse(res.text ?? ""));

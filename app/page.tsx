@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PlanDay from "./PlanDay";
 
 type Task = { id: string; title: string; owner: string | null;
   due_date: string | null; priority: string; status: string };
@@ -56,6 +57,7 @@ const shown = tasks
         </button>
       </div>
       <p>{message}</p>
+      <PlanDay />
 
       {groups.map((g) => (
         <section key={g.name}>
