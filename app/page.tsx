@@ -4,11 +4,16 @@ import Link from "next/link";
 import PlanDay from "./PlanDay";
 import Spinner from "./Spinner";
 import TaskModal from "./TaskModal";
+import { downloadCalendar } from "./calendar";
 
-type Task = { id: string; title: string; owner: string | null; meeting_id: string;
-  due_date: string | null; priority: string; status: string; estimate_minutes: number | null };
-type Meeting = { id: string; title: string; meeting_date: string;
-  summary: string | null; notes: string; project: string | null };
+type Task = {
+  id: string; title: string; owner: string | null; meeting_id: string;
+  due_date: string | null; priority: string; status: string; estimate_minutes: number | null
+};
+type Meeting = {
+  id: string; title: string; meeting_date: string;
+  summary: string | null; notes: string; project: string | null
+};
 
 const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const short = (d: string) =>
@@ -21,6 +26,7 @@ export default function Today() {
   const [message, setMessage] = useState("Loading...");
   const [selected, setSelected] = useState<Task | null>(null);
   const [byProject, setByProject] = useState(false);
+
 
   useEffect(() => {
     fetch("/api/tasks").then(async (res) => {
@@ -81,6 +87,10 @@ export default function Today() {
           <div className="row between">
             <h2>Action items</h2>
             <div className="row">
+              <button className="btn plain" onClick={() => downloadCalendar(open)}
+                disabled={!open.some((t) => t.due_date)}>
+                Export to calendar
+              </button>
               <button className="btn plain" onClick={() => setByProject(!byProject)}>
                 Group by: {byProject ? "Project" : "Due date"}
               </button>
