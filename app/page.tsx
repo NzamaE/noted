@@ -33,7 +33,12 @@ export default function Today() {
   }
 
   const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
-  const shown = tasks.filter((t) => !mine || t.owner === "Me");
+  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+const shown = tasks
+  .filter((t) => !mine || t.owner === "Me")
+  .sort((a, b) =>
+    rank[a.priority] - rank[b.priority] ||
+    (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"));
   const groups = [
     { name: "Overdue", items: shown.filter((t) => t.status === "open" && t.due_date && t.due_date < today) },
     { name: "Today", items: shown.filter((t) => t.status === "open" && t.due_date === today) },
@@ -59,7 +64,10 @@ export default function Today() {
             <label key={t.id} className="flex gap-2 border-b py-2">
               <input type="checkbox" checked={t.status === "done"} onChange={() => toggle(t)} />
               <span>{t.title}</span>
-              <span>{t.due_date ?? "No date"} · {t.priority}</span>
+              <span>
+                {t.owner ?? "⚠ No owner"} · {t.due_date ?? "⚠ No date"} ·{" "}
+                <b className={t.priority === "high" ? "text-red-700" : ""}>{t.priority}</b>
+              </span>
             </label>
           ))}
         </section>
