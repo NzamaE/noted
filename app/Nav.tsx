@@ -1,0 +1,21 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Icon from "./Icon";
+
+export default function Nav() {
+  const path = usePathname();
+  return (
+    <aside className="side">
+      <div className="brand"><span className="mark"><Icon name="logo" /></span>Noted</div>
+      <nav>
+        <Link href="/" aria-current={path === "/" ? "page" : undefined}><Icon name="today" />Today</Link>
+        <Link href="/new" aria-current={path === "/new" ? "page" : undefined}><Icon name="notes" />New notes</Link>
+      </nav>
+      <div className="profile">
+        <span className="avatar">EN</span>
+        <div><b>Ernest Nzama</b><p className="muted">Developer</p></div>
+      </div>
+    </aside>
+  );
+}

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Instrument_Sans, Wix_Madefor_Display } from "next/font/google";
+import Nav from "./Nav";
 import "./globals.css";
+
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--body" });
+const display = Wix_Madefor_Display({ subsets: ["latin"], variable: "--display" });
 
 export const metadata: Metadata = { title: "Noted" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>
-        <nav>
-          <strong>noted</strong>
-          <Link href="/">Today</Link>
-          <Link href="/new">New notes</Link>
-        </nav>
-        <div className="content">{children}</div>
+        <div className="shell">
+          <Nav />
+          {children}
+        </div>
       </body>
     </html>
   );

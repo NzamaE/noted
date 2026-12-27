@@ -1,93 +1,131 @@
 "use client";
 import { useState } from "react";
+import Icon from "../Icon";
 
-type Task = {
-  title: string;
-  owner: string | null;
-  due_date: string | null;
-  priority: string;
-  estimate_minutes: number;
-};
+type Task = { title: string; owner: string | null; due_date: string | null;
+  priority: string; estimate_minutes: number };
 
 export default function NewNotes() {
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [message, setMessage] = useState("");
   const [summary, setSummary] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function send(url: string, body: object) {
+    setBusy(true);
+    const res = await fetch(url, { method: "POST", body: JSON.stringify(body) });
+    const data = await res.json();
+    setBusy(false);
+    if (!res.ok) setMessage(data.error);
+    return res.ok ? data : null;
+  }
 
   async function extract() {
     setMessage("Reading your notes...");
-    const res = await fetch("/api/extract", {
-      method: "POST",
-      body: JSON.stringify({ notes, meetingDate: date }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setMessage(data.error);
+    const data = await send("/api/extract", { notes, meetingDate: date });
+    if (!data) return;
     setTasks(data.tasks);
     setSummary(data.summary);
     setMessage("Check the tasks, then save.");
+  }
+
+  async function save() {
+    setMessage("Saving...");
+    const data = await send("/api/save",
+      { title: title || "Untitled meeting", meetingDate: date, notes, summary, tasks });
+    if (!data) return;
+    setTasks([]); setNotes(""); setTitle(""); setSummary("");
+    setMessage("Saved!");
   }
 
   function update(i: number, changes: Partial<Task>) {
     setTasks(tasks.map((t, n) => (n === i ? { ...t, ...changes } : t)));
   }
 
-  async function save() {
-    setMessage("Saving...");
-    const res = await fetch("/api/save", {
-      method: "POST",
-      body: JSON.stringify({ title: title || "Untitled meeting", meetingDate: date, notes, summary, tasks }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setMessage(data.error);
-    setTasks([]);
-    setNotes("");
-    setTitle("");
-    setSummary("");
-    setMessage("Saved!");
-  }
-
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-6">
-      <input className="w-full border p-2" placeholder="Meeting title"
-        value={title} onChange={(e) => setTitle(e.target.value)} />
-      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      <textarea className="h-48 w-full border p-3" placeholder="Paste your notes"
-        value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <button className="border px-4 py-2" onClick={extract}>Turn into action items</button>
-      <p>{message}</p>
-      {summary && <p><strong>Summary:</strong> {summary}</p>}
+    <main className="narrow">
+      <div>
+        <p className="eyebrow">Capture &amp; extract</p>
+        <h1>New notes</h1>
+      </div>
 
-      {tasks.map((t, i) => (
-        <div key={i} className="flex flex-wrap gap-2 border p-3">
-          {(!t.owner || !t.due_date) && (
-            <span className="w-full text-sm text-amber-700">
-              ⚠ Check this: {!t.owner && "no owner "}{!t.due_date && "no date"}
-            </span>
-          )}
-          <input className="w-full border p-1" value={t.title}
-            onChange={(e) => update(i, { title: e.target.value })} />
-          <input className="border p-1" placeholder="Owner" value={t.owner ?? ""}
-            onChange={(e) => update(i, { owner: e.target.value || null })} />
-          <input type="date" value={t.due_date ?? ""}
-            onChange={(e) => update(i, { due_date: e.target.value || null })} />
-          <select value={t.priority} onChange={(e) => update(i, { priority: e.target.value })}>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-          <input type="number" className="w-20 border p-1" value={t.estimate_minutes}
-            onChange={(e) => update(i, { estimate_minutes: Number(e.target.value) })} />
-          <span>min</span>
-          <button onClick={() => setTasks(tasks.filter((_, n) => n !== i))}>Delete</button>
+      <section className="card">
+        <div className="fields two">
+          <label className="field">Meeting title
+            <input placeholder="Name your meeting" value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label className="field">Date
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
         </div>
-      ))}
+        <label className="field">Notes
+          <textarea placeholder="Paste meeting notes or a voice-note transcript"
+            value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        <div className="row between">
+          <p className="muted" role="status">{message}</p>
+          <button className="btn" onClick={extract} disabled={busy || !notes.trim()}>
+            <Icon name="spark" />Turn into action items
+          </button>
+        </div>
+      </section>
+
+      {summary && (
+        <section className="card">
+          <h3 className="with-icon"><Icon name="doc" />Summary</h3>
+          <p className="muted">{summary}</p>
+        </section>
+      )}
 
       {tasks.length > 0 && (
-        <button className="border px-4 py-2" onClick={save}>Save all</button>
+        <div className="row between">
+          <div className="row">
+            <h2>Extracted action items</h2>
+            <span className="pill">{tasks.length}</span>
+          </div>
+          <button className="btn" onClick={save} disabled={busy}>
+            <Icon name="check" />Save all
+          </button>
+        </div>
       )}
+
+      {tasks.map((t, i) => (
+        <article key={i} className="card">
+          <div className="row">
+            <input aria-label="Task title" style={{ flex: 1 }} value={t.title}
+              onChange={(e) => update(i, { title: e.target.value })} />
+            {(!t.owner || !t.due_date) && <span className="pill warn">⚠ Check this</span>}
+            <button className="btn plain" aria-label="Delete task"
+              onClick={() => setTasks(tasks.filter((_, n) => n !== i))}>
+              <Icon name="trash" />
+            </button>
+          </div>
+          <div className="fields">
+            <label className={`field ${t.owner ? "" : "alert"}`}>Owner{!t.owner && " (missing)"}
+              <input className={t.owner ? "" : "missing"} placeholder="Assign owner" value={t.owner ?? ""}
+                onChange={(e) => update(i, { owner: e.target.value || null })} />
+            </label>
+            <label className={`field ${t.due_date ? "" : "alert"}`}>Due date{!t.due_date && " (missing)"}
+              <input className={t.due_date ? "" : "missing"} type="date" value={t.due_date ?? ""}
+                onChange={(e) => update(i, { due_date: e.target.value || null })} />
+            </label>
+            <label className="field">Priority
+              <select value={t.priority} onChange={(e) => update(i, { priority: e.target.value })}>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label className="field">Minutes
+              <input type="number" value={t.estimate_minutes}
+                onChange={(e) => update(i, { estimate_minutes: Number(e.target.value) })} />
+            </label>
+          </div>
+        </article>
+      ))}
     </main>
   );
 }

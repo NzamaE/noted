@@ -2,10 +2,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlanDay from "./PlanDay";
+import Icon from "./Icon";
 
-type Task = { id: string; title: string; owner: string | null;
+type Task = { id: string; title: string; owner: string | null; meeting_id: string;
   due_date: string | null; priority: string; status: string };
 type Meeting = { id: string; title: string; meeting_date: string };
+
+const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+const short = (d: string) =>
+  new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 export default function Today() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -25,60 +30,89 @@ export default function Today() {
 
   async function toggle(task: Task) {
     const status = task.status === "done" ? "open" : "done";
-    const res = await fetch("/api/tasks", {
-      method: "PATCH",
-      body: JSON.stringify({ id: task.id, status }),
-    });
+    const res = await fetch("/api/tasks", { method: "PATCH", body: JSON.stringify({ id: task.id, status }) });
     if (!res.ok) return setMessage("Could not update the task");
     setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, status } : t)));
   }
 
-  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
-  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
-const shown = tasks
-  .filter((t) => !mine || t.owner === "Me")
-  .sort((a, b) =>
-    rank[a.priority] - rank[b.priority] ||
-    (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"));
+  const today = new Date().toLocaleDateString("en-CA");
+  const shown = tasks
+    .filter((t) => !mine || t.owner === "Me")
+    .sort((a, b) => rank[a.priority] - rank[b.priority] ||
+      (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"));
+  const open = shown.filter((t) => t.status === "open");
   const groups = [
-    { name: "Overdue", items: shown.filter((t) => t.status === "open" && t.due_date && t.due_date < today) },
-    { name: "Today", items: shown.filter((t) => t.status === "open" && t.due_date === today) },
-    { name: "Upcoming", items: shown.filter((t) => t.status === "open" && (!t.due_date || t.due_date > today)) },
+    { name: "Overdue", items: open.filter((t) => t.due_date && t.due_date < today) },
+    { name: "Today", items: open.filter((t) => t.due_date === today) },
+    { name: "Upcoming", items: open.filter((t) => !t.due_date || t.due_date > today) },
     { name: "Done", items: shown.filter((t) => t.status === "done") },
   ];
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-6">
-      <h1 className="text-3xl font-bold">Today</h1>
-      <Link href="/new">+ New notes</Link>
-      <div className="flex gap-2">
-        <button className="border px-3 py-1" onClick={() => setMine(!mine)}>
-          Showing: {mine ? "Mine" : "All"}
-        </button>
-      </div>
-      <p>{message}</p>
+    <main>
+      <header className="head">
+        <div>
+          <p className="eyebrow">
+            {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}
+          </p>
+          <h1>Today</h1>
+        </div>
+        <Link className="btn" href="/new">+ New notes</Link>
+      </header>
+      {message && <p className="muted">{message}</p>}
       <PlanDay />
-
-      {groups.map((g) => (
-        <section key={g.name}>
-          <h2 className="font-bold">{g.name} ({g.items.length})</h2>
-          {g.items.map((t) => (
-            <label key={t.id} className="flex gap-2 border-b py-2">
-              <input type="checkbox" checked={t.status === "done"} onChange={() => toggle(t)} />
-              <span>{t.title}</span>
-              <span>
-                {t.owner ?? "⚠ No owner"} · {t.due_date ?? "⚠ No date"} ·{" "}
-                <b className={t.priority === "high" ? "text-red-700" : ""}>{t.priority}</b>
-              </span>
-            </label>
+      <div className="cols">
+        <div className="stack">
+          <div className="row between">
+            <h2>Action items</h2>
+            <div className="seg">
+              <button aria-pressed={mine} onClick={() => setMine(true)}>Mine</button>
+              <button aria-pressed={!mine} onClick={() => setMine(false)}>All</button>
+            </div>
+          </div>
+          {groups.map((g) => (
+            <section key={g.name} className="card">
+              <div className="row">
+                <h3 className={g.name === "Overdue" ? "late" : ""}>{g.name}</h3>
+                <span className="pill">{g.items.length}</span>
+              </div>
+              <div>
+                {g.items.length === 0 && <p className="muted">Nothing here.</p>}
+                {g.items.map((t) => (
+                  <label key={t.id} className={`task ${t.status === "done" ? "done" : ""}`}>
+                    <input type="checkbox" checked={t.status === "done"} onChange={() => toggle(t)} />
+                    <span className="title">{t.title}</span>
+                    <span className={t.owner ? "muted" : "pill warn"}>{t.owner ?? "No owner"}</span>
+                    <span className={t.due_date ? "muted" : "pill warn"}>
+                      {t.due_date ? short(t.due_date) : "No date"}
+                    </span>
+                    <span className={`pill ${t.priority}`}>{t.priority}</span>
+                  </label>
+                ))}
+              </div>
+            </section>
           ))}
-        </section>
-      ))}
-
-      <h2 className="font-bold">Recent meetings</h2>
-      {meetings.map((m) => (
-        <p key={m.id}>{m.title} · {m.meeting_date}</p>
-      ))}
+        </div>
+        <div className="stack">
+          <h2>Recent meetings</h2>
+          {meetings.map((m) => {
+            const items = tasks.filter((t) => t.meeting_id === m.id);
+            const people = [...new Set(items.flatMap((t) => t.owner ?? []))];
+            return (
+              <div key={m.id} className="card meeting">
+                <div className="row">
+                  <h3>{m.title}</h3>
+                  <span className="muted">{short(m.meeting_date)}</span>
+                </div>
+                <p className="muted">
+                  {items.length} action {items.length === 1 ? "item" : "items"}
+                  {people.length > 0 && ` · ${people.join(", ")}`}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </main>
   );
 }
