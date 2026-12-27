@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Icon from "./Icon";
+import Spinner from "./Spinner";
 
 type Item = { id: string; title: string; minutes: number; reason: string };
 
@@ -8,6 +9,7 @@ export default function PlanDay() {
   const [hours, setHours] = useState(6);
   const [plan, setPlan] = useState<Item[]>([]);
   const [message, setMessage] = useState("");
+  const loading = message === "Planning...";
 
   async function makePlan() {
     setMessage("Planning...");
@@ -31,8 +33,8 @@ export default function PlanDay() {
           <label className="muted" htmlFor="hours">Available hours</label>
           <input id="hours" className="hours" type="number" min={1} max={12} value={hours}
             onChange={(e) => setHours(Number(e.target.value))} />
-          <button className="btn" onClick={makePlan} disabled={message === "Planning..."}>
-            <Icon name="spark" />Plan
+          <button className="btn" onClick={makePlan} disabled={loading}>
+            <Icon name="spark" />Plan{loading && <Spinner />}
           </button>
         </div>
       </div>

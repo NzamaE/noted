@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Icon from "../Icon";
+import Spinner from "../Spinner";
 
 type Task = { title: string; owner: string | null; due_date: string | null;
   priority: string; estimate_minutes: number };
@@ -68,7 +69,7 @@ export default function NewNotes() {
         <div className="row between">
           <p className="muted" role="status">{message}</p>
           <button className="btn" onClick={extract} disabled={busy || !notes.trim()}>
-            <Icon name="spark" />Turn into action items
+            <Icon name="spark" />Turn into action items{busy && <Spinner />}
           </button>
         </div>
       </section>

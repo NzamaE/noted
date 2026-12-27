@@ -6,6 +6,8 @@ const paths = {
   trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5",
   check: "M5 12l5 5 9-10",
   doc: "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12h5",
+    clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",
+  close: "M6 6l12 12M18 6L6 18",
 };
 
 export default function Icon({ name }: { name: keyof typeof paths }) {

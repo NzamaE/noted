@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PlanDay from "./PlanDay";
-import Icon from "./Icon";
+import Spinner from "./Spinner";
+import TaskModal from "./TaskModal";
 
 type Task = { id: string; title: string; owner: string | null; meeting_id: string;
-  due_date: string | null; priority: string; status: string };
-type Meeting = { id: string; title: string; meeting_date: string };
+  due_date: string | null; priority: string; status: string; estimate_minutes: number | null };
+type Meeting = { id: string; title: string; meeting_date: string; summary: string | null; notes: string };
 
 const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const short = (d: string) =>
@@ -17,6 +18,7 @@ export default function Today() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [mine, setMine] = useState(false);
   const [message, setMessage] = useState("Loading...");
+const [selected, setSelected] = useState<Task | null>(null);
 
   useEffect(() => {
     fetch("/api/tasks").then(async (res) => {
@@ -59,7 +61,7 @@ export default function Today() {
         </div>
         <Link className="btn" href="/new">+ New notes</Link>
       </header>
-      {message && <p className="muted">{message}</p>}
+      {message && <p className="muted row">{message === "Loading..." && <Spinner />}{message}</p>}
       <PlanDay />
       <div className="cols">
         <div className="stack">
@@ -79,15 +81,15 @@ export default function Today() {
               <div>
                 {g.items.length === 0 && <p className="muted">Nothing here.</p>}
                 {g.items.map((t) => (
-                  <label key={t.id} className={`task ${t.status === "done" ? "done" : ""}`}>
-                    <input type="checkbox" checked={t.status === "done"} onChange={() => toggle(t)} />
-                    <span className="title">{t.title}</span>
-                    <span className={t.owner ? "muted" : "pill warn"}>{t.owner ?? "No owner"}</span>
-                    <span className={t.due_date ? "muted" : "pill warn"}>
-                      {t.due_date ? short(t.due_date) : "No date"}
-                    </span>
-                    <span className={`pill ${t.priority}`}>{t.priority}</span>
-                  </label>
+                  <div key={t.id} className={`task ${t.status === "done" ? "done" : ""}`}>
+  <input type="checkbox" aria-label={t.title} checked={t.status === "done"} onChange={() => toggle(t)} />
+  <span className="title">
+    <button className="link" onClick={() => setSelected(t)}>{t.title}</button>
+  </span>
+  <span className={t.owner ? "muted" : "pill warn"}>{t.owner ?? "No owner"}</span>
+  <span className={t.due_date ? "muted" : "pill warn"}>{t.due_date ? short(t.due_date) : "No date"}</span>
+  <span className={`pill ${t.priority}`}>{t.priority}</span>
+</div>
                 ))}
               </div>
             </section>
@@ -95,7 +97,7 @@ export default function Today() {
         </div>
         <div className="stack">
           <h2>Recent meetings</h2>
-          {meetings.map((m) => {
+          {meetings.slice(0, 5).map((m) => {
             const items = tasks.filter((t) => t.meeting_id === m.id);
             const people = [...new Set(items.flatMap((t) => t.owner ?? []))];
             return (
@@ -113,6 +115,10 @@ export default function Today() {
           })}
         </div>
       </div>
+      {selected && (
+  <TaskModal task={selected} onToggle={() => toggle(selected)} onClose={() => setSelected(null)}
+    meeting={meetings.find((m) => m.id === selected.meeting_id)} />
+)}
     </main>
   );
 }
