@@ -9,7 +9,9 @@ Paste in meeting notes or a voice-note transcript. Noted returns a short summary
 - Lets you edit or delete tasks before saving
 - Groups tasks into Overdue, Today, Upcoming and Done, with a Mine / All filter
 - **Plan my day:** suggests what to do in the hours you have, and why
-
+- Fills in the meeting title and project from your notes
+- Groups tasks by project or due date
+- Exports dated tasks to Google Calendar or Outlook (.ics)
 ## How to run it
 
 You need Node.js, a free Supabase project and a free Gemini API key.
