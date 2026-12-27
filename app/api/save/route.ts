@@ -2,11 +2,11 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req: Request) {
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
-  const { title, meetingDate, notes, summary, tasks } = await req.json();
+  const { title, meetingDate, notes, summary, project, tasks } = await req.json();
 
   const { data: meeting, error } = await db
     .from("meetings")
-    .insert({ title, meeting_date: meetingDate, notes, summary })
+    .insert({ title, meeting_date: meetingDate, notes, summary, project })
     .select("id")
     .single();
 

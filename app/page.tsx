@@ -7,7 +7,8 @@ import TaskModal from "./TaskModal";
 
 type Task = { id: string; title: string; owner: string | null; meeting_id: string;
   due_date: string | null; priority: string; status: string; estimate_minutes: number | null };
-type Meeting = { id: string; title: string; meeting_date: string; summary: string | null; notes: string };
+type Meeting = { id: string; title: string; meeting_date: string;
+  summary: string | null; notes: string; project: string | null };
 
 const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const short = (d: string) =>
@@ -18,7 +19,8 @@ export default function Today() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [mine, setMine] = useState(false);
   const [message, setMessage] = useState("Loading...");
-const [selected, setSelected] = useState<Task | null>(null);
+  const [selected, setSelected] = useState<Task | null>(null);
+  const [byProject, setByProject] = useState(false);
 
   useEffect(() => {
     fetch("/api/tasks").then(async (res) => {
@@ -43,12 +45,23 @@ const [selected, setSelected] = useState<Task | null>(null);
     .sort((a, b) => rank[a.priority] - rank[b.priority] ||
       (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"));
   const open = shown.filter((t) => t.status === "open");
-  const groups = [
+  const done = { name: "Done", items: shown.filter((t) => t.status === "done") };
+
+  const dueGroups = [
     { name: "Overdue", items: open.filter((t) => t.due_date && t.due_date < today) },
     { name: "Today", items: open.filter((t) => t.due_date === today) },
     { name: "Upcoming", items: open.filter((t) => !t.due_date || t.due_date > today) },
-    { name: "Done", items: shown.filter((t) => t.status === "done") },
+    done,
   ];
+
+  const projectOf = (t: Task) =>
+    meetings.find((m) => m.id === t.meeting_id)?.project || "No project";
+  const projectGroups = [...new Set(open.map(projectOf))]
+    .sort()
+    .map((name) => ({ name, items: open.filter((t) => projectOf(t) === name) }))
+    .concat(done);
+
+  const groups = byProject ? projectGroups : dueGroups;
 
   return (
     <main>
@@ -67,9 +80,14 @@ const [selected, setSelected] = useState<Task | null>(null);
         <div className="stack">
           <div className="row between">
             <h2>Action items</h2>
-            <div className="seg">
-              <button aria-pressed={mine} onClick={() => setMine(true)}>Mine</button>
-              <button aria-pressed={!mine} onClick={() => setMine(false)}>All</button>
+            <div className="row">
+              <button className="btn plain" onClick={() => setByProject(!byProject)}>
+                Group by: {byProject ? "Project" : "Due date"}
+              </button>
+              <div className="seg">
+                <button aria-pressed={mine} onClick={() => setMine(true)}>Mine</button>
+                <button aria-pressed={!mine} onClick={() => setMine(false)}>All</button>
+              </div>
             </div>
           </div>
           {groups.map((g) => (
@@ -82,14 +100,17 @@ const [selected, setSelected] = useState<Task | null>(null);
                 {g.items.length === 0 && <p className="muted">Nothing here.</p>}
                 {g.items.map((t) => (
                   <div key={t.id} className={`task ${t.status === "done" ? "done" : ""}`}>
-  <input type="checkbox" aria-label={t.title} checked={t.status === "done"} onChange={() => toggle(t)} />
-  <span className="title">
-    <button className="link" onClick={() => setSelected(t)}>{t.title}</button>
-  </span>
-  <span className={t.owner ? "muted" : "pill warn"}>{t.owner ?? "No owner"}</span>
-  <span className={t.due_date ? "muted" : "pill warn"}>{t.due_date ? short(t.due_date) : "No date"}</span>
-  <span className={`pill ${t.priority}`}>{t.priority}</span>
-</div>
+                    <input type="checkbox" aria-label={t.title} checked={t.status === "done"}
+                      onChange={() => toggle(t)} />
+                    <span className="title">
+                      <button className="link" onClick={() => setSelected(t)}>{t.title}</button>
+                    </span>
+                    <span className={t.owner ? "muted" : "pill warn"}>{t.owner ?? "No owner"}</span>
+                    <span className={t.due_date ? "muted" : "pill warn"}>
+                      {t.due_date ? short(t.due_date) : "No date"}
+                    </span>
+                    <span className={`pill ${t.priority}`}>{t.priority}</span>
+                  </div>
                 ))}
               </div>
             </section>
@@ -116,9 +137,9 @@ const [selected, setSelected] = useState<Task | null>(null);
         </div>
       </div>
       {selected && (
-  <TaskModal task={selected} onToggle={() => toggle(selected)} onClose={() => setSelected(null)}
-    meeting={meetings.find((m) => m.id === selected.meeting_id)} />
-)}
+        <TaskModal task={selected} onToggle={() => toggle(selected)} onClose={() => setSelected(null)}
+          meeting={meetings.find((m) => m.id === selected.meeting_id)} />
+      )}
     </main>
   );
 }

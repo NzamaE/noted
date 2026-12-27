@@ -6,6 +6,8 @@ const text = { type: ["string", "null"] };
 const schema = {
   type: "object",
   properties: {
+     meeting_title: { type: "string" },
+    project: text,
     summary: { type: "string" },
     tasks: {
       type: "array",
@@ -22,7 +24,7 @@ const schema = {
       },
     },
   },
-  required: ["summary", "tasks"],
+    required: ["meeting_title", "project", "summary", "tasks"],
 };
 
 export async function POST(req: Request) {
@@ -47,6 +49,8 @@ Use this calendar to turn words like "Friday" into dates:
 ${calendar}
 When the writer says "I" or "I'll", set the owner to "Me".
 If no date or owner is given, use null. Never guess them.
+Give the notes a short meeting title of up to 6 words.
+Name the project or topic in 1 to 3 words. If it isn't clear, use null.
 Set priority using these rules:
 - high: urgent, blocking others, a broken feature, or due within 2 days of the meeting
 - low: "at some point", "later", "if there's time" or nice to have

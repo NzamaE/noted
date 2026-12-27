@@ -7,10 +7,10 @@ const db = () =>
 
 export async function GET() {
   const tasks = await db().from("tasks").select("*").order("due_date");
-    const meetings = await db().from("meetings")
-    .select("id, title, meeting_date, summary, notes")
+  const meetings = await db().from("meetings")
+    .select("id, title, meeting_date, summary, notes, project")
     .order("meeting_date", { ascending: false });
-  
+
 
   const error = tasks.error ?? meetings.error;
   if (error) return Response.json({ error: error.message }, { status: 500 });

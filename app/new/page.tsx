@@ -3,8 +3,10 @@ import { useState } from "react";
 import Icon from "../Icon";
 import Spinner from "../Spinner";
 
-type Task = { title: string; owner: string | null; due_date: string | null;
-  priority: string; estimate_minutes: number };
+type Task = {
+  title: string; owner: string | null; due_date: string | null;
+  priority: string; estimate_minutes: number
+};
 
 export default function NewNotes() {
   const [title, setTitle] = useState("");
@@ -14,6 +16,7 @@ export default function NewNotes() {
   const [summary, setSummary] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [project, setProject] = useState("");
 
   async function send(url: string, body: object) {
     setBusy(true);
@@ -30,15 +33,17 @@ export default function NewNotes() {
     if (!data) return;
     setTasks(data.tasks);
     setSummary(data.summary);
+    setTitle((current) => current || data.meeting_title);
+    setProject(data.project ?? "");
     setMessage("Check the tasks, then save.");
   }
 
   async function save() {
     setMessage("Saving...");
     const data = await send("/api/save",
-      { title: title || "Untitled meeting", meetingDate: date, notes, summary, tasks });
+      { title: title || "Untitled meeting", meetingDate: date, notes, summary, project: project || null, tasks });
     if (!data) return;
-    setTasks([]); setNotes(""); setTitle(""); setSummary("");
+    setTasks([]); setNotes(""); setTitle(""); setSummary(""); setProject("");
     setMessage("Saved!");
   }
 
@@ -60,6 +65,9 @@ export default function NewNotes() {
           </label>
           <label className="field">Date
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="field">Project
+            <input placeholder="Filled in by AI" value={project} onChange={(e) => setProject(e.target.value)} />
           </label>
         </div>
         <label className="field">Notes
