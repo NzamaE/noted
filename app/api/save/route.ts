@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
+import { supabaseServer } from "@/lib/supabase-server";
 
 export async function POST(req: Request) {
-  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
+  const db = await supabaseServer();
   const { title, meetingDate, notes, summary, project, tasks } = await req.json();
 
   const { data: meeting, error } = await db

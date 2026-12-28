@@ -90,3 +90,11 @@ dialog::backdrop { background:#18181f80; }
 .chip summary { cursor:pointer; font-weight:600; }
 .chip p { margin-top:8px; white-space:pre-wrap; }
 @media (max-width:800px) { .side nav { grid-template-columns:repeat(3,1fr); } }
+main.auth { display:grid; grid-template-columns:1fr 430px; gap:80px; align-items:center;
+  max-width:1020px; min-height:100vh; margin:0 auto; }
+.preview { font-size:13px; }
+.error { background:#fee2e2; color:#7f1d1d; border-radius:12px; padding:8px 12px; }
+.or { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
+.or::before, .or::after { content:""; flex:1; border-top:1px solid var(--line); }
+.center { text-align:center; }
+@media (max-width:800px) { main.auth { grid-template-columns:1fr; gap:24px; } .preview { display:none; } }

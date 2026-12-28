@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
+import { supabaseServer } from "@/lib/supabase-server";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   const { question, today } = await req.json();
   if (!question) return Response.json({ error: "Ask a question" }, { status: 400 });
 
-  const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
+  const db = await supabaseServer();
   const { data, error } = await db.from("meetings")
     .select("id, title, meeting_date, notes, tasks(title, owner, due_date, status)")
     .order("meeting_date", { ascending: false })

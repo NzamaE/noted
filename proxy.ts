@@ -1,15 +1,27 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
-export function proxy(req: NextRequest) {
-  const password = process.env.APP_PASSWORD;
-  const header = req.headers.get("authorization") ?? "";
+export async function proxy(req: NextRequest) {
+  let res = NextResponse.next({ request: req });
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { cookies: {
+      getAll: () => req.cookies.getAll(),
+      setAll: (list) => {
+        list.forEach(({ name, value }) => req.cookies.set(name, value));
+        res = NextResponse.next({ request: req });
+        list.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
+      },
+    } });
 
-  if (password && header === `Basic ${btoa(`noted:${password}`)}`) {
-    return NextResponse.next();
+  const { data: { user } } = await supabase.auth.getUser();
+  const path = req.nextUrl.pathname;
+  if (user || path === "/login") return res;
+  if (path.startsWith("/api")) {
+    return NextResponse.json({ error: "Please sign in" }, { status: 401 });
   }
-
-  return new NextResponse("Login required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Noted"' },
-  });
+  return NextResponse.redirect(new URL("/login", req.url));
 }
+
+export const config = { matcher: ["/((?!_next|favicon.ico).*)"] };
