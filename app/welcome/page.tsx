@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "../Icon";
+import HeroBackground from "../HeroBackground";
 
 const tasks = [
     ["Send the onboarding brief", "Me · Dec 27", "medium", "Medium"],
@@ -20,7 +21,8 @@ export default function Welcome() {
                 <Link className="btn" href="/login">Open Noted</Link>
             </header>
 
-            <section className="split">
+            <section className="split hero">
+                <HeroBackground />
                 <div className="stack">
                     <h1>Turn messy notes into a calm day.</h1>
                     <p className="muted">Paste raw notes. Noted extracts action items with owners and due dates,
