@@ -26,4 +26,4 @@ export async function proxy(req: NextRequest) {
   return NextResponse.redirect(new URL("/welcome", req.url));
 }
 
-export const config = { matcher: ["/((?!_next|favicon.ico|login-bg.jpg).*)"] };
+export const config = { matcher: ["/((?!_next|favicon.ico|icon.png|login-bg.jpg).*)"] };
