@@ -47,6 +47,11 @@ export default function Login() {
           <button aria-pressed={tab === "in"} onClick={() => setTab("in")}>Sign in</button>
           <button aria-pressed={tab === "up"} onClick={() => setTab("up")}>Create account</button>
         </div>
+        <p className="muted">
+          {tab === "up"
+            ? "Use any email and a password of 6+ characters. There’s no confirmation email, so you can start straight away. Your notes are private to your account. Demo notes don’t carry over."
+            : "Welcome back. New here? Choose Create account to keep your notes, or try the demo first."}
+        </p>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); go(tab); }}>
           <label className="field">Email
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
