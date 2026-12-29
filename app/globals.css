@@ -123,3 +123,5 @@ html { scroll-behavior:smooth; overflow-x:clip; }
 main.auth { position:relative; isolation:isolate; }
 main.auth::before { content:""; position:fixed; inset:0; z-index:-1;
   background:linear-gradient(#f4f5f8a6, #f4f5f866), url("/login-bg.jpg") center / cover no-repeat; }
+  .who { min-width:0; }
+.who b, .who p { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
