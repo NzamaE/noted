@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Wix_Madefor_Display } from "next/font/google";
 import Nav from "./Nav";
+import DemoBanner from "./DemoBanner";
 import "./globals.css";
 
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--body" });
@@ -14,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="shell">
           <Nav />
-          {children}
+          <div className="content"><DemoBanner />{children}</div>
         </div>
       </body>
     </html>

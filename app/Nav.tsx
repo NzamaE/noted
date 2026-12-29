@@ -6,7 +6,7 @@ import Icon from "./Icon";
 
 export default function Nav() {
   const path = usePathname();
-  if (path === "/login") return null;
+  if (path === "/login" || path === "/welcome") return null;
   return (
     <aside className="side">
       <div className="brand"><span className="mark"><Icon name="logo" /></span>Noted</div>

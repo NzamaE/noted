@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import Spinner from "./Spinner";
 
@@ -10,6 +10,14 @@ export default function PlanDay() {
   const [plan, setPlan] = useState<Item[]>([]);
   const [message, setMessage] = useState("");
   const loading = message === "Planning...";
+
+  useEffect(() => {
+    const today = new Date().toLocaleDateString("en-CA");
+    fetch(`/api/plan?day=${today}`)
+      .then((res) => res.json())
+      .then(setPlan);
+  }, []);
+
 
   async function makePlan() {
     setMessage("Planning...");

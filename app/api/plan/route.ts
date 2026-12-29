@@ -45,15 +45,24 @@ ${JSON.stringify(tasks)}`,
     const used = new Set<string>();
     const plan = picks.flatMap((p) => {
       const t = tasks.find((x) => x.id === p.id);
-      const mins = t?.estimate_minutes ?? 30;
+      const mins = t?.estimate_minutes || 30;
       if (!t || used.has(t.id) || mins > left) return [];
       used.add(t.id);
       left -= mins;
       return [{ id: t.id, title: t.title, minutes: mins, reason: p.reason }];
     });
+    const { error: saveError } = await db.from("plans")
+      .upsert({ day: today, items: plan }, { onConflict: "user_id,day" });
+    if (saveError) console.error(saveError);
     return Response.json(plan);
   } catch (e) {
     console.error(e);
     return Response.json({ error: "Planning failed. Please try again." }, { status: 500 });
   }
+}
+export async function GET(req: Request) {
+  const day = new URL(req.url).searchParams.get("day");
+  const db = await supabaseServer();
+  const { data } = await db.from("plans").select("items").eq("day", day).maybeSingle();
+  return Response.json(data?.items ?? []);
 }

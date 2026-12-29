@@ -51,6 +51,7 @@ When the writer says "I" or "I'll", set the owner to "Me".
 If no date or owner is given, use null. Never guess them.
 Give the notes a short meeting title of up to 6 words.
 Name the project or topic in 1 to 3 words. If it isn't clear, use null.
+Estimate the minutes each task needs. Always give a number from 5 to 480, never 0.
 Set priority using these rules:
 - high: urgent, blocking others, a broken feature, or due within 2 days of the meeting
 - low: "at some point", "later", "if there's time" or nice to have
