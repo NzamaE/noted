@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { overLimit } from "@/lib/limit";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -6,7 +7,7 @@ const text = { type: ["string", "null"] };
 const schema = {
   type: "object",
   properties: {
-     meeting_title: { type: "string" },
+    meeting_title: { type: "string" },
     project: text,
     summary: { type: "string" },
     tasks: {
@@ -24,7 +25,7 @@ const schema = {
       },
     },
   },
-    required: ["meeting_title", "project", "summary", "tasks"],
+  required: ["meeting_title", "project", "summary", "tasks"],
 };
 
 export async function POST(req: Request) {
@@ -32,6 +33,12 @@ export async function POST(req: Request) {
   if (!notes || !meetingDate) {
     return Response.json({ error: "Notes and date are required" }, { status: 400 });
   }
+  if (notes.length > 20000) {
+    return Response.json({ error: "Those notes are too long" }, { status: 400 });
+  }
+
+  const blocked = await overLimit();
+  if (blocked) return blocked;
 
   // The next 15 days with weekday names, so the model doesn't guess dates
   const calendar = Array.from({ length: 15 }, (_, i) => {

@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase-server";
+import { overLimit } from "@/lib/limit";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
   // Only plan my own tasks, or ones nobody owns yet
   const tasks = data.filter((t) => !t.owner || t.owner === "Me");
   if (!tasks.length) return Response.json([]);
-
+  const blocked = await overLimit();
+  if (blocked) return blocked;
   const ask = (model: string) => ai.models.generateContent({
     model,
     contents: `Today is ${today}. I have ${hours} hours.
