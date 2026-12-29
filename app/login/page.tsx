@@ -3,6 +3,7 @@ import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import Icon from "../Icon";
 import Spinner from "../Spinner";
+import Link from "next/link";
 
 export default function Login() {
   const [tab, setTab] = useState<"in" | "up">("in");
@@ -29,7 +30,7 @@ export default function Login() {
   return (
     <main className="auth">
       <div className="stack">
-        <div className="brand"><span className="mark"><Icon name="logo" /></span>Noted</div>
+       <Link href="/welcome" className="brand"><span className="mark"><Icon name="logo" /></span>Noted</Link>
         <h1>Turn messy notes into a plan</h1>
         <p className="muted">Paste your notes. Get action items, priorities and a plan for your day.</p>
         <div className="card preview">

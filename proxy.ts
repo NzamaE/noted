@@ -19,6 +19,7 @@ export async function proxy(req: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const path = req.nextUrl.pathname;
+  if (user && path === "/login") return NextResponse.redirect(new URL("/", req.url));
   if (user || path === "/login" || path === "/welcome") return res;
   if (path.startsWith("/api")) {
     return NextResponse.json({ error: "Please sign in" }, { status: 401 });

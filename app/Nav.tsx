@@ -25,7 +25,7 @@ export default function Nav() {
 
   return (
     <aside className="side">
-      <div className="brand"><span className="mark"><Icon name="logo" /></span>Noted</div>
+      <Link href="/welcome" className="brand"><span className="mark"><Icon name="logo" /></span>Noted</Link>
       <nav>
         <Link {...link("/")}><Icon name="today" />Today</Link>
         <Link {...link("/new")}><Icon name="notes" />New notes</Link>
