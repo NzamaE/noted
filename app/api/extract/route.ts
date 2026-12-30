@@ -71,8 +71,8 @@ ${notes}`,
 
   try {
     // If the main model is busy, fall back to the lighter one
-    const res = await ask("gemini-3.8-flash")
-      .catch(() => ask("gemini-3.5-flash-lite"));
+    const res = await ask("gemini-3.5-flash-lite")
+      .catch(() => ask("gemini-3.8-flash"));
     return Response.json(JSON.parse(res.text ?? ""));
   } catch (error) {
     console.error(error);

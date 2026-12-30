@@ -22,7 +22,7 @@ export default function Welcome() {
             </header>
 
             <section className="split hero">
-                <HeroBackground />
+            <HeroBackground />   
                 <div className="stack">
                     <h1>Turn messy notes into a calm day.</h1>
                     <p className="muted">Paste raw notes. Noted extracts action items with owners and due dates,

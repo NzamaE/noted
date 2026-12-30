@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Icon from "../Icon";
 import Spinner from "../Spinner";
+import MicButton from "./MicButton";
 
 type Task = {
   title: string; owner: string | null; due_date: string | null;
@@ -74,8 +75,12 @@ export default function NewNotes() {
           <textarea placeholder="Paste meeting notes or a voice-note transcript"
             value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
+     
         <div className="row between">
-          <p className="muted" role="status">{message}</p>
+          <div className="row">
+            <MicButton onText={(text) => setNotes((n) => (n ? `${n} ${text}` : text))} />
+            <p className="muted" role="status">{message}</p>
+          </div>
           <button className="btn" onClick={extract} disabled={busy || !notes.trim()}>
             <Icon name="spark" />Turn into action items{busy && <Spinner />}
           </button>

@@ -125,3 +125,13 @@ main.auth::before { content:""; position:fixed; inset:0; z-index:-1;
   background:linear-gradient(#f4f5f8a6, #f4f5f866), url("/login-bg.jpg") center / cover no-repeat; }
   .who { min-width:0; }
 .who b, .who p { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mic { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 16px; border:1px solid var(--line);
+  border-radius:99px; background:#fff; color:var(--ink); font:500 14px var(--body), Arial, sans-serif; }
+button.mic { cursor:pointer; } .mic .icon { color:var(--accent); }
+.mic.live { background:#fee2e2; border-color:#fca5a5; color:var(--late); padding-right:6px; }
+.mic.busy { background:var(--soft); border-color:var(--soft); color:var(--accent-ink); }
+.stop { border:0; border-radius:99px; background:#fff; color:var(--late); padding:5px 10px; font-weight:600; cursor:pointer; }
+.bars { display:flex; align-items:center; gap:2px; height:14px; }
+.bars i { width:2px; height:100%; background:currentColor; animation:bounce .8s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay:.2s; } .bars i:nth-child(3) { animation-delay:.4s; }
+@keyframes bounce { 50% { transform:scaleY(.35); } }
