@@ -47,7 +47,7 @@ Please use made-up notes. On Gemini's free tier, Google may use what you send to
 - **A fallback model** if the first request fails.
 - **AI limits** to protect the free quota.
 
-[Add in your own words: why you chose this design, and whether you would use it yourself.]
+<!----[Add in your own words: why you chose this design, and whether you would use it yourself.]----->
 
 ## Sample notes
 
@@ -60,7 +60,7 @@ See `samples/` for clear notes, messy notes and a voice-note transcript.
 - Gemini: summaries, extraction, planning and answers inside the app
 - React Bits (Antigravity): the landing page animation
 
-[Add in your own words: what you did yourself, how you checked the AI's work and what you learned.]
+<!--[Add in your own words: what you did yourself, how you checked the AI's work and what you learned.]----->
 
 ## Where the AI got it wrong
 
