@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import Icon from "../Icon";
 import Spinner from "../Spinner";
 
 type Goal = { id: string; title: string; period: string };
-type Task = { id: string; title: string; priority: string; status: string;
-  goal_id: string | null; goal_reason: string | null; completed_at: string | null };
+type Task = { id: string; title: string; priority: string; status: string; owner: string | null;
+  due_date: string | null; goal_id: string | null; goal_reason: string | null; completed_at: string | null };
 
 export default function Goals() {
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -44,6 +45,9 @@ export default function Goals() {
     setDrafts([]); setText(""); setPanel("");
     load();
   }
+  async function match() {
+    if (await call("POST", { action: "match" })) load();
+  }
   async function edit(goal: Goal) {
     const title = prompt("Edit goal", goal.title)?.trim();
     if (title && await call("PATCH", { ...goal, title })) load();
@@ -57,12 +61,14 @@ export default function Goals() {
   }
 
   const row = (t: Task) => (
-    <label key={t.id} className={`task ${t.status === "done" ? "done" : ""}`}>
+    <label key={t.id} className={`goal-task ${t.status === "done" ? "done" : ""}`}>
       <input type="checkbox" checked={t.status === "done"} onChange={() => toggle(t)} />
       <span className="title">{t.title}
         {t.goal_reason && t.goal_id && <span className="muted reason">{t.goal_reason}</span>}
       </span>
-      <span className={`pill ${t.priority}`}>{t.priority}</span>
+      {t.status === "open" && (!t.owner || !t.due_date)
+        ? <span className="pill warn">⚠ Check this</span>
+        : <span className={`pill ${t.priority}`}>{t.priority}</span>}
     </label>
   );
 
@@ -77,17 +83,23 @@ export default function Goals() {
 
   return (
     <main className="narrow">
-      <div>
-        <p className="eyebrow">Track what matters</p>
-        <h1>Goals</h1>
-      </div>
-      <div className="row">
-        <button className="btn" onClick={() => setPanel(panel === "add" ? "" : "add")}>+ Add goals</button>
-        <button className="btn plain" disabled={busy || !goals.length}
-          onClick={async () => { if (await call("POST", { action: "match" })) load(); }}>Match tasks</button>
-        <button className="btn plain" onClick={() => setPanel(panel === "report" ? "" : "report")}>Weekly report</button>
-        {busy && <Spinner />}
-      </div>
+      <header className="head goals-head">
+        <div>
+          <p className="eyebrow">Track what matters</p>
+          <h1>Goals</h1>
+        </div>
+        <div className="row">
+          <button className="btn" onClick={() => setPanel(panel === "add" ? "" : "add")}>
+            <Icon name="plus" />Add goals
+          </button>
+          <button className="btn outline" onClick={match} disabled={busy || !goals.length}>
+            <Icon name="spark" />Match tasks{busy && <Spinner />}
+          </button>
+          <button className="btn outline" onClick={() => setPanel(panel === "report" ? "" : "report")}>
+            <Icon name="doc" />Weekly report
+          </button>
+        </div>
+      </header>
       {message && <p className="error" role="alert">{message}</p>}
 
       {panel === "add" && (
@@ -130,22 +142,30 @@ export default function Goals() {
         return (
           <section key={g.id} className="card">
             <div className="row between">
-              <div className="row"><h2>{g.title}</h2><span className="pill">{g.period}</span></div>
+              <div>
+                <div className="row"><h2>{g.title}</h2><span className="pill period">{g.period}</span></div>
+                <p className="muted">{linked.filter((t) => t.status === "done").length} of {linked.length} tasks done</p>
+              </div>
               <div className="row">
-                <button className="btn plain" onClick={() => edit(g)}>Edit</button>
-                <button className="btn plain" onClick={() => remove(g)}>Delete</button>
+                <button className="icon-btn" aria-label="Edit goal" onClick={() => edit(g)}><Icon name="pencil" /></button>
+                <button className="icon-btn" aria-label="Delete goal" onClick={() => remove(g)}><Icon name="trash" /></button>
               </div>
             </div>
-            <p className="muted">{linked.filter((t) => t.status === "done").length} of {linked.length} tasks done</p>
-            <div>{linked.map(row)}</div>
+            {linked.map(row)}
           </section>
         );
       })}
 
       {unlinked.length > 0 && (
         <section className="card">
-          <h2>Not linked to any goal</h2>
-          <div>{unlinked.map(row)}</div>
+          <div className="row between">
+            <div>
+              <h2>Not linked to any goal</h2>
+              <p className="muted">Remaining tasks from your notes</p>
+            </div>
+            <span className="pill">{unlinked.length}</span>
+          </div>
+          {unlinked.map(row)}
         </section>
       )}
     </main>

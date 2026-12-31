@@ -8,6 +8,9 @@ const paths = {
   doc: "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12h5",
     clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",
   close: "M6 6l12 12M18 6L6 18",
+  flag: "M5 21V4h10l1 2h4v10h-8l-1-2H5",
+  pencil: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+plus: "M12 5v14M5 12h14",
 };
 
 export default function Icon({ name }: { name: keyof typeof paths }) {

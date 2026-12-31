@@ -30,7 +30,7 @@ export default function Nav() {
         <Link {...link("/")}><Icon name="today" />Today</Link>
         <Link {...link("/new")}><Icon name="notes" />New notes</Link>
         <Link {...link("/ask")}><Icon name="spark" />Ask</Link>
-        <Link {...link("/goals")}><Icon name="today" />Goals</Link>
+        <Link {...link("/goals")}><Icon name="flag" />Goals</Link>
       </nav>
       <button className="btn plain" onClick={async () => {
         await supabaseBrowser().auth.signOut();

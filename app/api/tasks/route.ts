@@ -18,9 +18,10 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
- const db = await supabaseServer();
+  const db = await supabaseServer();
   const { id, status } = await req.json();
-  const { error } = await db.from("tasks").update({ status, completed_at: status === "done" ? new Date().toISOString() : null });
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  const { error } = await db.from("tasks")
+    .update({ status, completed_at: status === "done" ? new Date().toISOString() : null })
+    .eq("id", id); if (error) return Response.json({ error: error.message }, { status: 500 });
   return Response.json({ ok: true });
 }
