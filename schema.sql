@@ -87,3 +87,21 @@ select cron.schedule('delete-demo-users', '*/10 * * * *', $$
   delete from auth.users
   where is_anonymous and created_at < now() - interval '1 hour'
 $$);
+
+--- Goals: a new feature to track user goals and link tasks to them.
+create table public.goals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null,
+  period text not null default 'month' check (period in ('week','month','quarter')),
+  created_at timestamptz not null default now()
+);
+alter table public.goals enable row level security;
+grant select, insert, update, delete on public.goals to authenticated;
+create policy "own goals" on public.goals for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+alter table public.tasks
+  add column goal_id uuid references public.goals(id) on delete set null,
+  add column goal_reason text,
+  add column completed_at timestamptz;
