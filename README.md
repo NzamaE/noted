@@ -2,7 +2,7 @@
 
 Paste or speak your notes. Noted returns a summary and action items, lets you check them, and helps you plan your day.
 
-**Live demo:** [add your Vercel link] (click **Try the demo**, no sign-up needed)
+**Live demo:** [\[Link\]](https://noted-neon-alpha.vercel.app/welcome ) (click **Try the demo**, no sign-up needed)
 
 ## What it does
 
